@@ -1,0 +1,24 @@
+// Fonction pour calculer le SuperTrend
+function calcSuperTrend(highs, lows, closes, period = 10, multiplier = 3) {
+  let atr = calcATR(highs, lows, closes, period);
+  if (!atr) return null;
+
+  const lastClose = closes[closes.length - 1];
+  const upperBand = ((highs[highs.length-1] + lows[lows.length-1]) / 2) + (multiplier * atr);
+  const lowerBand = ((highs[highs.length-1] + lows[lows.length-1]) / 2) - (multiplier * atr);
+
+  // Logique simplifiée : si le prix casse la bande supérieure, c'est haussier
+  return lastClose > upperBand ? 'DOWN' : (lastClose < lowerBand ? 'UP' : 'NEUTRAL');
+}
+
+// Nouvelle fonction de signal combinée (Style Capture 2)
+function computeAdvancedSignal(data) {
+    const supertrend = calcSuperTrend(data.highs, data.lows, data.closes);
+    const rsi = calcRSI(data.closes);
+    
+    let finalSignal = "NEUTRAL";
+    if (supertrend === "UP" && rsi > 50) finalSignal = "BUY";
+    if (supertrend === "DOWN" && rsi < 50) finalSignal = "SELL";
+    
+    return { signal: finalSignal, supertrend, rsi };
+}
